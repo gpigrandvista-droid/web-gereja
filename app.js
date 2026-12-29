@@ -58,14 +58,48 @@ function bacaFileBase64(file) {
   });
 }
 
+// ============ PROTEKSI SCREENSHOT + WATERMARK ============
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('selectstart', e => e.preventDefault());
+document.addEventListener('dragstart', e => e.preventDefault());
+
+document.addEventListener('touchmove', function(e) {
+  if (e.touches.length > 1) e.preventDefault();
+}, { passive: false });
+
+let lastTouchEnd = 0;
+document.addEventListener('touchend', function(e) {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) e.preventDefault();
+  lastTouchEnd = now;
+}, false);
+
 document.addEventListener('keydown', function(e) {
   if (e.key === 'PrintScreen' || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 's')) {
     e.preventDefault();
-    const overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.9);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;z-index:99999;text-align:center;padding:20px;';
-    overlay.textContent = '🚫 Screenshot tidak diizinkan di halaman ini.';
-    document.body.appendChild(overlay);
-    setTimeout(() => overlay.remove(), 2500);
+    tampilkanOverlay();
   }
 });
-document.addEventListener('contextmenu', e => e.preventDefault());
+
+document.addEventListener('visibilitychange', function() {
+  if (document.hidden) tampilkanOverlay();
+});
+
+function tampilkanOverlay() {
+  if (document.getElementById('antiSSOverlay')) return;
+  const overlay = document.createElement('div');
+  overlay.id = 'antiSSOverlay';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.95);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;z-index:999999;text-align:center;padding:20px;';
+  overlay.textContent = '🚫 Screenshot tidak diizinkan.';
+  document.body.appendChild(overlay);
+  setTimeout(() => overlay.remove(), 2500);
+}
+
+(function buatWatermark() {
+  const u = currentUser();
+  if (!u) return;
+  const wm = document.createElement('div');
+  wm.textContent = u.nama;
+  wm.style.cssText = 'position:fixed;bottom:10px;right:10px;font-size:11px;color:rgba(0,0,0,0.25);z-index:99998;pointer-events:none;font-weight:700;';
+  document.body.appendChild(wm);
+})();
