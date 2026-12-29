@@ -145,7 +145,7 @@
           card.className = 'agenda-card';
           card.innerHTML = `
             <h3>${m['Judul'] || ''}</h3>
-            <audio controls style="width:100%; margin:10px 0;" src="${m['FileURL'] || ''}"></audio>
+            <audio controls controlsList="nodownload" oncontextmenu="return false;" style="width:100%; margin:10px 0;" src="${m['FileURL'] || ''}"></audio>
           `;
           audioBox.appendChild(card);
         });
