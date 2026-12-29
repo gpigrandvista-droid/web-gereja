@@ -175,3 +175,10 @@ button:hover { transform: translateY(-2px); }
   mix-blend-mode: multiply;
   border-radius: 6px;
 }
+
+* {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
