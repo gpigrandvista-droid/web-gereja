@@ -1,0 +1,177 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Georgia', 'Times New Roman', serif;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  background: #04241b;
+}
+
+.bg-video {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  filter: brightness(0.5) saturate(0.8);
+}
+
+.bg-overlay {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(4, 36, 27, 0.85), rgba(6, 78, 59, 0.78));
+  z-index: 1;
+}
+
+.particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.particles span {
+  position: absolute;
+  bottom: -20px;
+  background: radial-gradient(circle, rgba(255, 245, 200, 1), rgba(212, 175, 55, 0.5));
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(255, 220, 130, 0.9);
+  animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 0.6; }
+  100% { transform: translateY(-110vh) scale(0.4); opacity: 0; }
+}
+
+.login-container {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 440px;
+}
+
+.login-box {
+  background: rgba(6, 78, 59, 0.55);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  padding: 36px 32px;
+  border-radius: 22px;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.12);
+  animation: boxFadeIn 0.9s ease-out;
+}
+
+@keyframes boxFadeIn {
+  from { opacity: 0; transform: translateY(25px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.login-logo {
+  display: block;
+  width: 70px;
+  height: auto;
+  margin: 0 auto 8px;
+  filter: drop-shadow(0 0 12px rgba(244, 211, 94, 0.6));
+}
+
+.login-box h1 {
+  text-align: center;
+  color: #fff;
+  font-size: 25px;
+  margin-bottom: 6px;
+  text-shadow: 0 0 18px rgba(16, 185, 129, 0.7);
+}
+
+.subtitle {
+  text-align: center;
+  color: #b9e6d3;
+  font-size: 13px;
+  margin-bottom: 22px;
+  font-style: italic;
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  color: #f4d35e;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 11px 13px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(244, 211, 94, 0.35);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+input::placeholder { color: rgba(255,255,255,0.45); }
+
+input:focus {
+  outline: none;
+  border-color: #10b981;
+  background: rgba(255,255,255,0.14);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(90deg, #d4af37, #f4d35e);
+  color: #04241b;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  font-family: 'Georgia', serif;
+  box-shadow: 0 4px 20px rgba(212, 175, 55, 0.35);
+}
+
+button:hover { transform: translateY(-2px); }
+
+#errorMsg {
+  color: #ff8a80;
+  text-align: center;
+  margin-top: 12px;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.tutorial {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(244, 211, 94, 0.35);
+  color: #d1fae5;
+  font-size: 12px;
+  line-height: 1.6;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+.tutorial strong { color: #f4d35e; display: block; margin-bottom: 4px; }
+.tutorial ol { padding-left: 18px; }
+
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  border-radius: 6px;
+}
