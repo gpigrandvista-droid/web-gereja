@@ -70,4 +70,71 @@
           <h3 style="color:#064e3b; margin-bottom:10px;">GPI Sidang Grandvista</h3>
           <p>📍 <strong>Alamat:</strong> Perumahan Grandvista, Blok J 08 No. 16, Kelurahan Jayamulya, Kecamatan Serang Baru, Bekasi, Jawa Barat</p>
           <p>📞 <strong>Telepon / WA Sekretariat:</strong> 0813-8205-3363</p>
-          <p>✉️ <strong
+          <p>✉️ <strong>Email:</strong> gpigrandvista@gmail.com</p>
+          <p>🕒 <strong>Jam Layanan:</strong> Senin–Minggu, 09.00–21.00 WIB</p>
+        </div>
+
+        <div class="card-text">
+          <h3 style="color:#064e3b; margin-bottom:10px;">Persembahan</h3>
+          <ol style="padding-left: 20px; line-height: 1.8; font-size: 14px; color: #234236;">
+            <li>Persembahan Perpuluhan</li>
+            <li>Persembahan Ucapan Syukur</li>
+            <li>Persembahan Pembangunan</li>
+            <li>Persembahan Akhir Tahun</li>
+            <li>Persembahan Penginjilan</li>
+            <li>Tanda Kasih (Jemaat yang sakit, meninggal, melahirkan)</li>
+            <li>Kas Jemaat</li>
+          </ol>
+
+          <p style="margin-top: 14px;">Bagi jemaat yang rindu mendukung pelayanan dan diakonia, persembahan dapat disalurkan melalui:</p>
+          <p style="margin-top: 10px;"><strong>Bank Seabank</strong> — No. Rek: 901271453553</p>
+          <p><strong>Atas Nama:</strong> Josephine Artati Lasmida Sinaga</p>
+          <p style="margin-top: 8px;"><strong>E-Wallet ShopeePay</strong> — No. Telf: 0895-2262-0556</p>
+          <p><strong>Atas Nama:</strong> Josephine Artati Lasmida Sinaga</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>© 2026 GPI Sidang Grandvista. Bertumbuh dalam Iman, Melayani dalam Kasih.</p>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    requireLogin();
+    const u = currentUser();
+    document.getElementById('userName').textContent = 'Halo, ' + u.nama;
+    document.getElementById('namaDoa').value = u.nama;
+    if (u.role === 'admin') document.getElementById('linkAdmin').style.display = 'inline-block';
+
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slider .slide');
+    if (slides.length > 0) {
+      setInterval(() => {
+        slides[currentSlide].classList.remove('active');
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.add('active');
+      }, 3500);
+    }
+
+    document.getElementById('formDoa').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+
+      await apiPost('simpan_doa', {
+        nama: document.getElementById('namaDoa').value,
+        isi: document.getElementById('isiDoa').value
+      });
+
+      document.getElementById('notifDoa').innerHTML = '<div class="notif-sukses" style="margin-top:14px;">Permohonan doa terkirim. Terima kasih!</div>';
+      document.getElementById('isiDoa').value = '';
+      document.getElementById('namaDoa').value = u.nama;
+      btn.disabled = false;
+      btn.textContent = 'Kirim Permohonan Doa';
+    });
+  </script>
+</body>
+</html>
