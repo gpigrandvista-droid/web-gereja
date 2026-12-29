@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Viewer - Materi</title>
+  <link rel="stylesheet" href="assets/css/dalam2.css">
+  <style>
+    body { background: #04241b; }
+    .viewer-wrap {
+      max-width: 1000px; margin: 20px auto; background: #fff;
+      padding: 20px; border-radius: 12px; position: relative;
+    }
+    .watermark {
+      position: fixed; top: 50%; left: 50%;
+      transform: translate(-50%, -50%) rotate(-30deg);
+      font-size: 60px; color: rgba(0,0,0,0.07);
+      pointer-events: none; z-index: 999;
+      white-space: nowrap;
+    }
+    .anti-ss {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.85); color: #fff;
+      align-items: center; justify-content: center;
+      font-size: 22px; z-index: 1000;
+      text-align: center; padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="anti-ss" id="antiSS">🚫 Screenshot tidak diizinkan. Konten disembunyikan sementara.</div>
+  <div class="watermark" id="watermark">Jemaat</div>
+
+  <div class="viewer-wrap" id="konten">
+    <h2 id="judulMateri">Materi</h2>
+    <div id="isiMateri"></div>
+    <p style="margin-top:20px;"><a href="pembinaan.html" class="btn-akun">← Kembali</a></p>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    requireLogin();
+    const u = currentUser();
+    document.getElementById('watermark').textContent = u.nama;
+
+    const params = new URLSearchParams(location.search);
+    const judul = params.get('judul') || 'Materi';
+    const file = params.get('file') || '';
+
+    document.getElementById('judulMateri').textContent = judul;
+    const isi = document.getElementById('isiMateri');
+
+    if (!file) {
+      isi.innerHTML = '<p>File materi belum tersedia.</p>';
+    } else {
+      const lower = file.toLowerCase();
+      if (lower.includes('.pdf')) {
+        isi.innerHTML = `<embed src="${file}#toolbar=0&navpanes=0&scrollbar=0" type="application/pdf" width="100%" height="700px">`;
+      } else if (lower.includes('.mp4')) {
+        isi.innerHTML = `<video controls width="100%"><source src="${file}" type="video/mp4"></video>`;
+      } else {
+        isi.innerHTML = `<p>Materi tersedia: <a href="${file}" target="_blank">${file}</a></p>`;
+      }
+    }
+
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey && (e.key === 's' || e.key === 'p' || e.key === 'S' || e.key === 'P')) || e.key === 'PrintScreen') {
+        e.preventDefault();
+        sembunyikanKonten();
+      }
+    });
+
+    function sembunyikanKonten() {
+      document.getElementById('konten').style.filter = 'blur(20px)';
+      document.getElementById('antiSS').style.display = 'flex';
+      setTimeout(() => {
+        document.getElementById('konten').style.filter = 'none';
+        document.getElementById('antiSS').style.display = 'none';
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
