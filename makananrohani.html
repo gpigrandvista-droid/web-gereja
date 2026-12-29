@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Makanan Rohani - GPI Sidang Grandvista</title>
+  <link rel="stylesheet" href="assets/css/dalam2.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <img src="assets/img/logo-gpi.png" alt="Logo GPI" class="brand-logo">
+        <span class="brand-name">GPI Sidang Grandvista</span>
+      </div>
+      <nav class="nav-menu">
+        <a href="beranda.html">Beranda</a>
+        <a href="infoterbaru.html">Info</a>
+        <a href="makananrohani.html" class="active">Makanan Rohani</a>
+        <a href="pembinaan.html">Pembinaan</a>
+        <a href="pelayanan.html">Pelayanan</a>
+        <a href="sumberdaya.html">Laporan & Pesan</a>
+        <a href="kontak.html">Kontak</a>
+        <a href="admin.html" id="linkAdmin" style="display:none;">Admin</a>
+      </nav>
+      <div class="nav-user">
+        <span class="user-name" id="userName">Halo</span>
+        <a href="#" onclick="logout(); return false;" class="btn-logout" style="text-decoration:none;">Keluar</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero hero-slider hero-small">
+    <div class="slider">
+      <div class="slide active" style="background-image:url('assets/img/foto1.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto2.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto3.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto4.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto5.jpg');"></div>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1>Makanan Rohani</h1>
+      <p class="hero-tagline">Materi Khotbah, Rekaman Suara & Catatan Jemaat</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Materi Khotbah (PDF/PPT)</h2>
+    <div class="agenda-grid" id="materiPdfList">
+      <p style="color:#7a8a9a;">Memuat materi...</p>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <h2 class="section-title">Rekaman Suara Khotbah</h2>
+    <div class="agenda-grid" id="materiAudioList">
+      <p style="color:#7a8a9a;">Memuat audio...</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Upload Catatan Jemaat (Foto, Maks 3)</h2>
+    <div class="kuis-box" style="max-width:600px;">
+      <form id="formCatatan">
+        <div class="form-group">
+          <label>Judul Catatan</label>
+          <input type="text" id="judulCatatan" required placeholder="Contoh: Renungan Kasih">
+        </div>
+        <div class="form-group">
+          <label>Pilih Foto (Maks 3)</label>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+            <label for="inputKamera" class="btn-akun" style="cursor:pointer; margin:0;">📷 Ambil dari Kamera</label>
+            <label for="inputFile" class="btn-unduh" style="cursor:pointer; padding:10px 14px; margin:0;">🖼 Upload dari Galeri/File</label>
+          </div>
+          <input type="file" id="inputKamera" accept="image/*" capture="environment" multiple style="display:none;">
+          <input type="file" id="inputFile" accept="image/*" multiple style="display:none;">
+          <div id="previewFoto" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;"></div>
+          <small style="color:#7a8a9a;">Maksimal 3 foto. Format jpg/png/webp.</small>
+        </div>
+        <button type="submit" class="btn-kuis-submit">Upload Catatan</button>
+      </form>
+      <div id="notifCatatan"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>© 2026 GPI Sidang Grandvista. Bertumbuh dalam Iman, Melayani dalam Kasih.</p>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    requireLogin();
+    const u = currentUser();
+    document.getElementById('userName').textContent = 'Halo, ' + u.nama;
+    if (u.role === 'admin') document.getElementById('linkAdmin').style.display = 'inline-block';
+
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slider .slide');
+    if (slides.length > 0) {
+      setInterval(() => {
+        slides[currentSlide].classList.remove('active');
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.add('active');
+      }, 3500);
+    }
+
+    async function muatMateri() {
+      const data = await apiGet('get_materi');
+      const pdfBox = document.getElementById('materiPdfList');
+      const audioBox = document.getElementById('materiAudioList');
+
+      if (!Array.isArray(data) || data.length === 0) {
+        pdfBox.innerHTML = '<p style="color:#7a8a9a;">Belum ada materi diupload admin.</p>';
+        audioBox.innerHTML = '<p style="color:#7a8a9a;">Belum ada rekaman audio diupload admin.</p>';
+        return;
+      }
+
+      const pdfs = data.filter(m => (m['Tipe'] || '').toLowerCase() === 'materi');
+      const audios = data.filter(m => (m['Tipe'] || '').toLowerCase() === 'audio');
+
+      if (pdfs.length === 0) {
+        pdfBox.innerHTML = '<p style="color:#7a8a9a;">Belum ada materi diupload admin.</p>';
+      } else {
+        pdfBox.innerHTML = '';
+        pdfs.forEach(m => {
+          const card = document.createElement('div');
+          card.className = 'agenda-card';
+          card.innerHTML = `
+            <h3>${m['Judul'] || ''}</h3>
+            <p style="font-size:13px;">Progres Anda: <strong>0%</strong></p>
+            <a href="viewer.html?judul=${encodeURIComponent(m['Judul'] || '')}&file=${encodeURIComponent(m['FileURL'] || '')}" class="btn-akun" style="margin-top:8px;">📄 Lihat Materi</a>
+          `;
+          pdfBox.appendChild(card);
+        });
+      }
+
+      if (audios.length === 0) {
+        audioBox.innerHTML = '<p style="color:#7a8a9a;">Belum ada rekaman audio diupload admin.</p>';
+      } else {
+        audioBox.innerHTML = '';
+        audios.forEach(m => {
+          const card = document.createElement('div');
+          card.className = 'agenda-card';
+          card.innerHTML = `
+            <h3>${m['Judul'] || ''}</h3>
+            <audio controls style="width:100%; margin:10px 0;" src="${m['FileURL'] || ''}"></audio>
+          `;
+          audioBox.appendChild(card);
+        });
+      }
+    }
+    muatMateri();
+
+    const inputKamera = document.getElementById('inputKamera');
+    const inputFile = document.getElementById('inputFile');
+    const preview = document.getElementById('previewFoto');
+    let daftarFile = [];
+
+    function tampilkanPreview() {
+      preview.innerHTML = '';
+      daftarFile.forEach(file => {
+        const url = URL.createObjectURL(file);
+        const img = document.createElement('img');
+        img.src = url;
+        img.style.cssText = 'width:80px; height:80px; object-fit:cover; border-radius:8px; border:2px solid #10b981;';
+        preview.appendChild(img);
+      });
+    }
+
+    function tambahFile(e) {
+      const files = Array.from(e.target.files);
+      for (const f of files) {
+        if (daftarFile.length < 3) daftarFile.push(f);
+      }
+      if (files.length + daftarFile.length > 3) {
+        alert('Maksimal 3 foto.');
+      }
+      tampilkanPreview();
+      e.target.value = '';
+    }
+
+    inputKamera.addEventListener('change', tambahFile);
+    inputFile.addEventListener('change', tambahFile);
+
+    document.getElementById('formCatatan').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      if (daftarFile.length === 0) {
+        alert('Pilih minimal 1 foto dulu.');
+        return;
+      }
+      const btn = e.target.querySelector('button');
+      btn.disabled = true;
+      btn.textContent = 'Mengupload...';
+
+      const filesData = [];
+      for (const file of daftarFile.slice(0, 3)) {
+        const base64 = await bacaFileBase64(file);
+        filesData.push({
+          name: file.name,
+          type: file.type || 'image/jpeg',
+          base64: base64
+        });
+      }
+
+      const res = await apiPost('simpan_makanan', {
+        nama: u.nama,
+        tipe: 'upload_catatan',
+        judul: document.getElementById('judulCatatan').value,
+        files: filesData,
+        progres: 100
+      });
+
+      if (res.status === 'ok') {
+        document.getElementById('notifCatatan').innerHTML = '<div class="notif-sukses" style="margin-top:12px;">Foto catatan berhasil diupload!</div>';
+        document.getElementById('formCatatan').reset();
+        daftarFile = [];
+        tampilkanPreview();
+      } else {
+        document.getElementById('notifCatatan').innerHTML = '<p style="color:#c0392b;">' + (res.msg || 'Gagal upload') + '</p>';
+      }
+      btn.disabled = false;
+      btn.textContent = 'Upload Catatan';
+    });
+  </script>
+</body>
+</html>
