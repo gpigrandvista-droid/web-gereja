@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pelayanan & Jadwal - GPI Sidang Grandvista</title>
+  <link rel="stylesheet" href="assets/css/dalam2.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <img src="assets/img/logo-gpi.png" alt="Logo GPI" class="brand-logo">
+        <span class="brand-name">GPI Sidang Grandvista</span>
+      </div>
+      <nav class="nav-menu">
+        <a href="beranda.html">Beranda</a>
+        <a href="infoterbaru.html">Info</a>
+        <a href="makananrohani.html">Makanan Rohani</a>
+        <a href="pembinaan.html">Pembinaan</a>
+        <a href="pelayanan.html" class="active">Pelayanan</a>
+        <a href="sumberdaya.html">Laporan & Pesan</a>
+        <a href="kontak.html">Kontak</a>
+        <a href="admin.html" id="linkAdmin" style="display:none;">Admin</a>
+      </nav>
+      <div class="nav-user">
+        <span class="user-name" id="userName">Halo</span>
+        <a href="#" onclick="logout(); return false;" class="btn-logout" style="text-decoration:none;">Keluar</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero hero-slider hero-small">
+    <div class="slider">
+      <div class="slide active" style="background-image:url('assets/img/foto1.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto2.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto3.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto4.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto5.jpg');"></div>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1>Pelayanan & Jadwal Kegiatan</h1>
+      <p class="hero-tagline">Jadwal persekutuan & pelayanan GPI Sidang Grandvista</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Jadwal Kegiatan & Pelayanan</h2>
+    <div class="agenda-grid">
+      <div class="agenda-card"><h3>Bible Basic</h3><p style="margin:8px 0 0;font-size:14px;color:#064e3b;font-weight:700;">🗓 Senin, Selasa, Jumat</p></div>
+      <div class="agenda-card"><h3>Makanan Rohani</h3><p style="margin:8px 0 0;font-size:14px;color:#064e3b;font-weight:700;">🗓 Setiap Hari</p></div>
+      <div class="agenda-card"><h3>Ibadah Murid</h3><p style="margin:8px 0 0;font-size:14px;color:#064e3b;font-weight:700;">🗓 Rabu & Minggu</p></div>
+      <div class="agenda-card"><h3>Doa Pelayan</h3><p style="margin:8px 0 0;font-size:14px;color:#064e3b;font-weight:700;">🗓 Sabtu</p></div>
+      <div class="agenda-card"><h3>Ibadah Sekolah Minggu</h3><p style="margin:8px 0 0;font-size:14px;color:#064e3b;font-weight:700;">🗓 Minggu, 07.30 - 08.30</p></div>
+      <div class="agenda-card"><h3>Ibadah Minggu Kudus</h3><p style="margin:8px 0 0;font-size:14px;color:#064e3b;font-weight:700;">🗓 Minggu, 09.00 - selesai</p></div>
+      <div class="agenda-card"><h3>Tea Time</h3><p style="margin:8px 0 0;font-size:14px;color:#064e3b;font-weight:700;">🗓 Minggu, Sepulang Ibadah</p></div>
+      <div class="agenda-card"><h3>Quis Mingguan</h3><p style="margin:8px 0 0;font-size:14px;color:#064e3b;font-weight:700;">🗓 Minggu, Sebelum Firman Tuhan</p></div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <h2 class="section-title">Galeri Foto Ibadah</h2>
+    <div id="galeriContainer">
+      <p style="color:#7a8a9a;">Memuat galeri...</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>© 2026 GPI Sidang Grandvista. Bertumbuh dalam Iman, Melayani dalam Kasih.</p>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    requireLogin();
+    const u = currentUser();
+    document.getElementById('userName').textContent = 'Halo, ' + u.nama;
+    if (u.role === 'admin') document.getElementById('linkAdmin').style.display = 'inline-block';
+
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slider .slide');
+    if (slides.length > 0) {
+      setInterval(() => {
+        slides[currentSlide].classList.remove('active');
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.add('active');
+      }, 3500);
+    }
+
+    async function muatGaleri() {
+      const container = document.getElementById('galeriContainer');
+      const data = await apiGet('get_galeri');
+
+      if (!Array.isArray(data) || data.length === 0) {
+        container.innerHTML = '<p style="color:#7a8a9a;">Belum ada foto ibadah yang diupload admin.</p>';
+        return;
+      }
+
+      data.sort((a, b) => String(b['Tanggal'] || '').localeCompare(String(a['Tanggal'] || '')));
+
+      container.innerHTML = '<div class="agenda-grid"></div>';
+      const grid = container.querySelector('.agenda-grid');
+
+      data.forEach(g => {
+        const card = document.createElement('div');
+        card.className = 'agenda-card';
+        card.style.textAlign = 'center';
+        card.innerHTML = `
+          <img src="${g['FotoURL'] || ''}" alt="${g['Judul'] || ''}"
+               style="width:100%; height:200px; object-fit:cover; border-radius:10px; margin-bottom:12px;">
+          <h3 style="margin:0; font-size:16px;">${g['Judul'] || ''}</h3>
+          <small style="color:#7a8a9a;">📅 ${g['Tanggal'] || ''}</small>
+        `;
+        grid.appendChild(card);
+      });
+    }
+    muatGaleri();
+  </script>
+</body>
+</html>
