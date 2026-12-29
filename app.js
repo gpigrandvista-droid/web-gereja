@@ -58,7 +58,7 @@ function bacaFileBase64(file) {
   });
 }
 
-// ============ PROTEKSI SCREENSHOT + WATERMARK BESAR ============
+// ============ PROTEKSI SCREENSHOT + WATERMARK ============
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('selectstart', e => e.preventDefault());
 document.addEventListener('dragstart', e => e.preventDefault());
