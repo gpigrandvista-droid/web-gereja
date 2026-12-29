@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kontak & Layanan - GPI Sidang Grandvista</title>
+  <link rel="stylesheet" href="assets/css/dalam2.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <img src="assets/img/logo-gpi.png" alt="Logo GPI" class="brand-logo">
+        <span class="brand-name">GPI Sidang Grandvista</span>
+      </div>
+      <nav class="nav-menu">
+        <a href="beranda.html">Beranda</a>
+        <a href="infoterbaru.html">Info</a>
+        <a href="makananrohani.html">Makanan Rohani</a>
+        <a href="pembinaan.html">Pembinaan</a>
+        <a href="pelayanan.html">Pelayanan</a>
+        <a href="sumberdaya.html">Laporan & Pesan</a>
+        <a href="kontak.html" class="active">Kontak</a>
+        <a href="admin.html" id="linkAdmin" style="display:none;">Admin</a>
+      </nav>
+      <div class="nav-user">
+        <span class="user-name" id="userName">Halo</span>
+        <a href="#" onclick="logout(); return false;" class="btn-logout" style="text-decoration:none;">Keluar</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero hero-slider hero-small">
+    <div class="slider">
+      <div class="slide active" style="background-image:url('assets/img/foto1.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto2.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto3.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto4.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto5.jpg');"></div>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1>Kontak & Layanan Jemaat</h1>
+      <p class="hero-tagline">Kami siap melayani dan mendoakan Anda</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="pembinaan-layout">
+      <div class="kuis-box">
+        <h3>Formulir Permohonan Doa</h3>
+        <p class="kuis-sub">Tuliskan pokok doa Anda (akan dirahasiakan dan diteruskan ke tim pendoa).</p>
+        <form id="formDoa">
+          <div class="form-group">
+            <label>Nama Anda</label>
+            <input type="text" id="namaDoa" required placeholder="Contoh: Josephine Artati">
+          </div>
+          <div class="form-group">
+            <label>Pokok Doa / Pesan</label>
+            <textarea id="isiDoa" rows="4" required placeholder="Tuliskan permohonan doa Anda di sini..."></textarea>
+          </div>
+          <button type="submit" class="btn-kuis-submit">Kirim Permohonan Doa</button>
+        </form>
+        <div id="notifDoa"></div>
+      </div>
+
+      <div>
+        <div class="card-text" style="margin-bottom: 18px;">
+          <h3 style="color:#064e3b; margin-bottom:10px;">GPI Sidang Grandvista</h3>
+          <p>📍 <strong>Alamat:</strong> Perumahan Grandvista, Blok J 08 No. 16, Kelurahan Jayamulya, Kecamatan Serang Baru, Bekasi, Jawa Barat</p>
+          <p>📞 <strong>Telepon / WA Sekretariat:</strong> 0813-8205-3363</p>
+          <p>✉️ <strong>Email:</strong> gpigrandvista@gmail.com</p>
+          <p>🕒 <strong>Jam Layanan:</strong> Senin–Minggu, 09.00–21.00 WIB</p>
+        </div>
+
+        <div class="card-text">
+          <h3 style="color:#064e3b; margin-bottom:10px;">Persembahan</h3>
+          <ol style="padding-left: 20px; line-height: 1.8; font-size: 14px; color: #234236;">
+            <li>Persembahan Perpuluhan</li>
+            <li>Persembahan Ucapan Syukur</li>
+            <li>Persembahan Pembangunan</li>
+            <li>Persembahan Akhir Tahun</li>
+            <li>Persembahan Penginjilan</li>
+            <li>Tanda Kasih (Jemaat yang sakit, meninggal, melahirkan)</li>
+            <li>Kas Jemaat</li>
+          </ol>
+
+          <p style="margin-top: 14px;">Bagi jemaat yang rindu mendukung pelayanan dan diakonia, persembahan dapat disalurkan melalui:</p>
+          <p style="margin-top: 10px;"><strong>Bank Seabank</strong> — No. Rek: 901271453553</p>
+          <p><strong>Atas Nama:</strong> Josephine Artati Lasmida Sinaga</p>
+          <p style="margin-top: 8px;"><strong>E-Wallet ShopeePay</strong> — No. Telf: 0895-2262-0556</p>
+          <p><strong>Atas Nama:</strong> Josephine Artati Lasmida Sinaga</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>© 2026 GPI Sidang Grandvista. Bertumbuh dalam Iman, Melayani dalam Kasih.</p>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    requireLogin();
+    const u = currentUser();
+    document.getElementById('userName').textContent = 'Halo, ' + u.nama;
+    document.getElementById('namaDoa').value = u.nama;
+    if (u.role === 'admin') document.getElementById('linkAdmin').style.display = 'inline-block';
+
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slider .slide');
+    if (slides.length > 0) {
+      setInterval(() => {
+        slides[currentSlide].classList.remove('active');
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.add('active');
+      }, 3500);
+    }
+
+    document.getElementById('formDoa').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+
+      await apiPost('simpan_doa', {
+        nama: document.getElementById('namaDoa').value,
+        isi: document.getElementById('isiDoa').value
+      });
+
+      document.getElementById('notifDoa').innerHTML = '<div class="notif-sukses" style="margin-top:14px;">Permohonan doa terkirim. Terima kasih!</div>';
+      document.getElementById('isiDoa').value = '';
+      document.getElementById('namaDoa').value = u.nama;
+      btn.disabled = false;
+      btn.textContent = 'Kirim Permohonan Doa';
+    });
+  </script>
+</body>
+</html>
