@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - GPI Sidang Grandvista</title>
+  <link rel="stylesheet" href="assets/css/dalam2.css">
+</head>
+<body>
+
+  <!-- LOGIN ADMIN (tampil kalau belum admin) -->
+  <div id="loginAdminBox" style="display:none;">
+    <section class="section" style="max-width:420px; margin-top:60px;">
+      <div class="kuis-box">
+        <h3>Login Admin</h3>
+        <p id="errorAdmin" style="color:#c0392b; margin-bottom:10px; display:none;"></p>
+        <form id="formAdminLogin">
+          <div class="form-group">
+            <label>Password Admin</label>
+            <input type="password" id="adminPassword" required>
+          </div>
+          <button type="submit" class="btn-kuis-submit">Masuk</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- PANEL ADMIN -->
+  <div id="panelAdmin" style="display:none;">
+    <header class="navbar">
+      <div class="nav-container">
+        <div class="brand">
+          <span class="brand-cross">✝</span>
+          <span class="brand-name">Admin GPI Sidang Grandvista</span>
+        </div>
+        <div class="nav-user">
+          <a href="beranda.html" class="btn-logout" style="text-decoration:none; margin-right:6px;">Beranda</a>
+          <a href="#" onclick="logout(); return false;" class="btn-logout" style="text-decoration:none;">Keluar</a>
+        </div>
+      </div>
+    </header>
+
+    <div id="notifAdmin"></div>
+
+    <!-- UPLOAD MATERI / AUDIO -->
+    <section class="section">
+      <h2 class="section-title">Upload Materi / Rekaman Audio</h2>
+      <div class="kuis-box" style="max-width:600px;">
+        <form id="formUploadMateri">
+          <div class="form-group">
+            <label>Judul Materi</label>
+            <input type="text" id="judulMateri" required placeholder="Contoh: Khotbah Kasih Kristus">
+          </div>
+          <div class="form-group">
+            <label>Tipe</label>
+            <select id="tipeMateri" style="width:100%; padding:11px 13px; border:1.5px solid #c7d9d0; border-radius:10px;">
+              <option value="materi">Materi PDF/PPT</option>
+              <option value="audio">Rekaman Audio (MP3)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>File</label>
+            <input type="file" id="fileMateri" required>
+          </div>
+          <button type="submit" class="btn-kuis-submit">Upload</button>
+        </form>
+      </div>
+      <div class="sumberdaya-list" id="materiListAdmin" style="margin-top:20px;"></div>
+    </section>
+
+    <!-- BUAT KUIS BARU -->
+    <section class="section section-alt">
+      <h2 class="section-title">Buat Kuis Baru</h2>
+      <div class="kuis-box" style="max-width:700px;">
+        <form id="formBuatKuis">
+          <div class="form-group">
+            <label>Judul Kuis</label>
+            <input type="text" id="judulKuis" required placeholder="Contoh: Kuis Kasih Kristus">
+          </div>
+          <div class="form-group">
+            <label>Target Lulus (Skor Minimal)</label>
+            <input type="number" id="targetKuis" required value="70" min="1" max="100" style="width:100%; padding:11px 13px; border:1.5px solid #c7d9d0; border-radius:10px;">
+          </div>
+          <div class="form-group">
+            <label>Soal & Pilihan (Format JSON)</label>
+            <textarea id="soalKuis" rows="10" required placeholder='[
+  {
+    "tanya": "Apa hukum utama?",
+    "pilihan": ["Kasih", "Puasa", "Doa"],
+    "jawaban": 0
+  }
+]' style="width:100%; padding:11px 13px; border:1.5px solid #c7d9d0; border-radius:10px; font-family:monospace;"></textarea>
+            <small style="color:#7a8a9a;">Angka <code>jawaban</code> mulai dari 0 (0 = pilihan pertama, 1 = kedua, dst).</small>
+          </div>
+          <button type="submit" class="btn-kuis-submit">Tambah Kuis</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- KIRIM PESAN KE JEMAAT -->
+    <section class="section">
+      <h2 class="section-title">Kirim Pesan / Tugas ke Jemaat</h2>
+      <div class="kuis-box" style="max-width:600px;">
+        <form id="formKirimPesan">
+          <div class="form-group">
+            <label>Tujuan</label>
+            <select id="tujuanPesan" style="width:100%; padding:11px 13px; border:1.5px solid #c7d9d0; border-radius:10px;">
+              <option value="Semua">Semua Jemaat</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Pesan / Tugas</label>
+            <textarea id="isiPesan" rows="4" required placeholder="Contoh: Mohon kerjakan kuis minggu ini dan dengarkan rekaman audio."></textarea>
+          </div>
+          <button type="submit" class="btn-kuis-submit">Kirim Pesan</button>
+        </form>
+      </div>
+      <div class="sumberdaya-list" id="pesanListAdmin" style="margin-top:20px;"></div>
+    </section>
+
+    <!-- UPLOAD FOTO GALERI -->
+    <section class="section section-alt">
+      <h2 class="section-title">Upload Foto Galeri Ibadah</h2>
+      <div class="kuis-box" style="max-width:600px;">
+        <form id="formUploadGaleri">
+          <div class="form-group">
+            <label>Judul / Nama Kegiatan</label>
+            <input type="text" id="judulGaleri" required placeholder="Contoh: Ibadah Raya Natal">
+          </div>
+          <div class="form-group">
+            <label>Tanggal Ibadah</label>
+            <input type="date" id="tanggalGaleri" required>
+          </div>
+          <div class="form-group">
+            <label>Foto</label>
+            <input type="file" id="fotoGaleri" accept="image/*" required>
+          </div>
+          <button type="submit" class="btn-kuis-submit">Upload Foto</button>
+        </form>
+      </div>
+      <div class="agenda-grid" id="galeriListAdmin" style="margin-top:20px;"></div>
+    </section>
+
+    <!-- LOG AKTIVITAS -->
+    <section class="section">
+      <h2 class="section-title">Log Aktivitas Jemaat</h2>
+      <div class="sumberdaya-list" id="logListAdmin"></div>
+    </section>
+
+    <!-- REKAP KUIS -->
+    <section class="section section-alt">
+      <h2 class="section-title">Rekap Skor Kuis</h2>
+      <div class="sumberdaya-list" id="kuisListAdmin"></div>
+    </section>
+
+    <!-- PROGRES TONTON -->
+    <section class="section">
+      <h2 class="section-title">Progres Tonton Khotbah</h2>
+      <div class="sumberdaya-list" id="progresListAdmin"></div>
+    </section>
+
+    <!-- PERMOHONAN DOA -->
+    <section class="section section-alt">
+      <h2 class="section-title">Permohonan Doa Masuk</h2>
+      <div class="sumberdaya-list" id="doaListAdmin"></div>
+    </section>
+
+    <!-- DATA JEMAAT -->
+    <section class="section">
+      <h2 class="section-title">Data Jemaat Terdaftar</h2>
+      <div class="sumberdaya-list" id="jemaatListAdmin"></div>
+    </section>
+
+    <!-- MAKANAN ROHANI -->
+    <section class="section section-alt">
+      <h2 class="section-title">Data Makanan Rohani (Progres & Catatan)</h2>
+      <div class="sumberdaya-list" id="makananListAdmin"></div>
+    </section>
+
+    <footer class="footer">
+      <p>© 2026 GPI Sidang Grandvista — Admin Panel</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Cek admin: localStorage role harus 'admin' dan harus login dulu
+    const u = currentUser();
+    if (!u) {
+      location.href = 'login.html';
+    }
+
+    const loginBox = document.getElementById('loginAdminBox');
+    const panel = document.getElementById('panelAdmin');
+
+    function cekAdminPanel() {
+      if (u.role === 'admin') {
+        loginBox.style.display = 'none';
+        panel.style.display = 'block';
+        muatSemuaAdmin();
+      } else {
+        loginBox.style.display = 'block';
+        panel.style.display = 'none';
+      }
+    }
+
+    // Login password admin (fallback untuk akun non-admin yang tahu password)
+    document.getElementById('formAdminLogin').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const pass = document.getElementById('adminPassword').value;
+      const err = document.getElementById('errorAdmin');
+      if (pass === 'shincheonji') {
+        localStorage.setItem('user', JSON.stringify({ nama: u.nama, role: 'admin' }));
+        location.reload();
+      } else {
+        err.textContent = 'Password admin salah.';
+        err.style.display = 'block';
+      }
+    });
+
+    if (u.role === 'admin') {
+      cekAdminPanel();
+    } else {
+      loginBox.style.display = 'block';
+    }
+
+    // ==== HELPER RENDER ====
+    function renderList(el, items, builder, emptyText) {
+      if (!items || items.length === 0) {
+        el.innerHTML = `<p style="color:#7a8a9a;">${emptyText}</p>`;
+        return;
+      }
+      el.innerHTML = '';
+      items.reverse().forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'sumberdaya-item';
+        div.innerHTML = builder(item);
+        el.appendChild(div);
+      });
+    }
+
+    // ==== MUAT SEMUA DATA ADMIN ====
+    async function muatSemuaAdmin() {
+      const [log, kuis, progres, doa, jemaat, mkn, materiList, pesanList, galeriList, users] = await Promise.all([
+        apiGet('get_log'), apiGet('get_kuis'), apiGet('get_progress'), apiGet('get_doa'),
+        apiGet('get_jemaat'), apiGet('get_makanan'), apiGet('get_materi'), apiGet('get_pesan'),
+        apiGet('get_galeri'), apiGet('get_users')
+      ]);
+
+      // dropdown tujuan pesan
+      const sel = document.getElementById('tujuanPesan');
+      sel.innerHTML = '<option value="Semua">Semua Jemaat</option>';
+      (users || []).forEach(u2 => {
+        const opt = document.createElement('option');
+        opt.value = u2.nama;
+        opt.textContent = u2.nama;
+        sel.appendChild(opt);
+      });
+
+      renderList(document.getElementById('materiListAdmin'), materiList, m => `
+        <div>
+          <strong>${m['Judul'] || ''}</strong> — ${m['Tipe'] || ''}<br>
+          <small>${m['FileURL'] || ''} • ${m['Timestamp'] || ''}</small>
+        </div>
+      `, 'Belum ada materi.');
+
+      renderList(document.getElementById('pesanListAdmin'), pesanList, p => `
+        <div>
+          <strong>${p['Isi'] || ''}</strong><br>
+          <small>Untuk: ${p['Tujuan'] || ''} • ${p['Timestamp'] || ''}</small>
+        </div>
+      `, 'Belum ada pesan.');
+
+      renderList(document.getElementById('logListAdmin'), log, l => `
+        <div>
+          <strong>${l['Nama'] || ''}</strong> — ${l['Aksi'] || ''}<br>
+          <small>${l['Timestamp'] || ''} | ${l['IP'] || ''}</small>
+        </div>
+        <span class="badge">${l['Keterangan'] || ''}</span>
+      `, 'Belum ada aktivitas.');
+
+      renderList(document.getElementById('kuisListAdmin'), kuis, k => `
+        <div>
+          <strong>${k['Nama'] || ''}</strong> — ${k['Judul Kuis'] || ''}<br>
+          <small>${k['Timestamp'] || ''}</small>
+        </div>
+        <span class="badge" style="background:${(k['Status'] || '') === 'Paham' ? '#d1fae5' : '#fee2e2'}; color:${(k['Status'] || '') === 'Paham' ? '#065f46' : '#991b1b'};">
+          Skor: ${k['Skor'] || 0} (${k['Benar'] || 0}/${k['Total'] || 0}) • ${k['Status'] || '-'}
+        </span>
+      `, 'Belum ada yang mengerjakan kuis.');
+
+      renderList(document.getElementById('progresListAdmin'), progres, p => `
+        <div>
+          <strong>${p['Nama'] || ''}</strong> — ${p['Judul Khotbah'] || ''}<br>
+          <small>${p['Timestamp'] || ''}</small>
+        </div>
+        <span class="badge">${p['Status'] || ''}</span>
+      `, 'Belum ada progres.');
+
+      renderList(document.getElementById('doaListAdmin'), doa, d => `
+        <div>
+          <strong>${d['Nama'] || ''}</strong><br>
+          <p>${(d['Isi'] || '').replace(/\n/g, '<br>')}</p>
+          <small>${d['Timestamp'] || ''}</small>
+        </div>
+      `, 'Belum ada permohonan doa.');
+
+      renderList(document.getElementById('jemaatListAdmin'), jemaat, j => `
+        <div>
+          <strong>${j['Nama'] || ''}</strong> — ${j['Status Keluarga'] || ''}<br>
+          <small>${j['Alamat'] || ''} • ${j['No HP'] || ''}</small><br>
+          <small>Lahir: ${j['Tanggal Lahir'] || ''} • Pekerjaan: ${j['Pekerjaan'] || ''} • ${j['Timestamp'] || ''}</small>
+        </div>
+      `, 'Belum ada data jemaat.');
+
+      renderList(document.getElementById('makananListAdmin'), mkn, m => `
+        <div>
+          <strong>${m['Nama'] || ''}</strong> — ${m['Tipe'] || ''}<br>
+          <small>${m['Judul'] || ''} • Progres: ${Number(m['Progres'] || 0)}% • ${m['Timestamp'] || ''}</small>
+          ${m['Foto'] ? `<div style="margin-top:8px;"><a href="${m['Foto']}" target="_blank" class="btn-unduh">Lihat Foto</a></div>` : ''}
+        </div>
+      `, 'Belum ada data.');
+
+      // galeri
+      const galeriEl = document.getElementById('galeriListAdmin');
+      if (!Array.isArray(galeriList) || galeriList.length === 0) {
+        galeriEl.innerHTML = '<p style="color:#7a8a9a;">Belum ada foto galeri.</p>';
+      } else {
+        galeriEl.innerHTML = '';
+        galeriList.slice().reverse().forEach(g => {
+          const card = document.createElement('div');
+          card.className = 'agenda-card';
+          card.style.textAlign = 'center';
+          card.innerHTML = `
+            <img src="${g['FotoURL'] || ''}" style="width:100%; height:180px; object-fit:cover; border-radius:10px; margin-bottom:10px;">
+            <h3 style="margin:0; font-size:15px;">${g['Judul'] || ''}</h3>
+            <small>${g['Tanggal'] || ''}</small>
+          `;
+          galeriEl.appendChild(card);
+        });
+      }
+    }
+
+    // ==== HANDLER FORM ====
+
+    // 1. Upload materi
+    document.getElementById('formUploadMateri').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const file = document.getElementById('fileMateri').files[0];
+      if (!file) return;
+      const btn = e.target.querySelector('button');
+      btn.disabled = true;
+      btn.textContent = 'Mengupload...';
+
+      const base64 = await bacaFileBase64(file);
+      await apiPost('upload_materi', {
+        judul: document.getElementById('judulMateri').value,
+        tipe: document.getElementById('tipeMateri').value,
+        fileName: file.name,
+        fileType: file.type || 'application/octet-stream',
+        fileBase64: base64
+      });
+
+      document.getElementById('notifAdmin').innerHTML = '<section class="section"><div class="notif-sukses">Berhasil upload materi!</div></section>';
+      e.target.reset();
+      btn.disabled = false;
+      btn.textContent = 'Upload';
+      muatSemuaAdmin();
+    });
+
+    // 2. Buat kuis
+    document.getElementById('formBuatKuis').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      let soalArr;
+      try {
+        soalArr = JSON.parse(document.getElementById('soalKuis').value);
+        if (!Array.isArray(soalArr)) throw new Error('Harus array');
+      } catch (err) {
+        alert('Format JSON soal salah!');
+        return;
+      }
+
+      const btn = e.target.querySelector('button');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const res = await apiPost('simpan_kuis_admin', {
+        judul: document.getElementById('judulKuis').value,
+        target: document.getElementById('targetKuis').value,
+        soal: JSON.stringify(soalArr),
+        is_admin: true
+      });
+
+      if (res.status === 'ok') {
+        document.getElementById('notifAdmin').innerHTML = '<section class="section"><div class="notif-sukses">Kuis berhasil ditambahkan!</div></section>';
+        e.target.reset();
+        document.getElementById('targetKuis').value = 70;
+      } else {
+        alert(res.msg || 'Gagal tambah kuis');
+      }
+      btn.disabled = false;
+      btn.textContent = 'Tambah Kuis';
+    });
+
+    // 3. Kirim pesan
+    document.getElementById('formKirimPesan').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+
+      await apiPost('simpan_pesan_admin', {
+        tujuan: document.getElementById('tujuanPesan').value,
+        isi: document.getElementById('isiPesan').value
+      });
+
+      document.getElementById('notifAdmin').innerHTML = '<section class="section"><div class="notif-sukses">Pesan berhasil dikirim!</div></section>';
+      e.target.reset();
+      btn.disabled = false;
+      btn.textContent = 'Kirim Pesan';
+      muatSemuaAdmin();
+    });
+
+    // 4. Upload galeri
+    document.getElementById('formUploadGaleri').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const file = document.getElementById('fotoGaleri').files[0];
+      if (!file) return;
+      const btn = e.target.querySelector('button');
+      btn.disabled = true;
+      btn.textContent = 'Mengupload...';
+
+      const base64 = await bacaFileBase64(file);
+      await apiPost('upload_galeri', {
+        judul: document.getElementById('judulGaleri').value,
+        tanggal: document.getElementById('tanggalGaleri').value,
+        fileName: file.name,
+        fileType: file.type || 'image/jpeg',
+        fileBase64: base64
+      });
+
+      document.getElementById('notifAdmin').innerHTML = '<section class="section"><div class="notif-sukses">Foto galeri berhasil diupload!</div></section>';
+      e.target.reset();
+      btn.disabled = false;
+      btn.textContent = 'Upload Foto';
+      muatSemuaAdmin();
+    });
+  </script>
+</body>
+</html>
