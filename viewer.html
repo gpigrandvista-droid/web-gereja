@@ -86,7 +86,6 @@
     document.getElementById('judulMateri').textContent = judul;
     const isi = document.getElementById('isiMateri');
 
-    // Ambil ID file dari URL drive, bersihin dari /u/0/ dan /view
     let fileId = '';
     const m = file.match(/\/d\/([a-zA-Z0-9_-]+)/);
     if (m) fileId = m[1];
