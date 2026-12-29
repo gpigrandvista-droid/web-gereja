@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembinaan & Khotbah - GPI Sidang Grandvista</title>
+  <link rel="stylesheet" href="assets/css/dalam2.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <img src="assets/img/logo-gpi.png" alt="Logo GPI" class="brand-logo">
+        <span class="brand-name">GPI Sidang Grandvista</span>
+      </div>
+      <nav class="nav-menu">
+        <a href="beranda.html">Beranda</a>
+        <a href="infoterbaru.html">Info</a>
+        <a href="makananrohani.html">Makanan Rohani</a>
+        <a href="pembinaan.html" class="active">Pembinaan</a>
+        <a href="pelayanan.html">Pelayanan</a>
+        <a href="sumberdaya.html">Laporan & Pesan</a>
+        <a href="kontak.html">Kontak</a>
+        <a href="admin.html" id="linkAdmin" style="display:none;">Admin</a>
+      </nav>
+      <div class="nav-user">
+        <span class="user-name" id="userName">Halo</span>
+        <a href="#" onclick="logout(); return false;" class="btn-logout" style="text-decoration:none;">Keluar</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero hero-slider hero-small">
+    <div class="slider">
+      <div class="slide active" style="background-image:url('assets/img/foto1.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto2.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto3.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto4.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto5.jpg');"></div>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1>Pembinaan & Khotbah</h1>
+      <p class="hero-tagline">Lihat materi, dengarkan rekaman, dan uji pemahaman iman Anda</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="pembinaan-layout">
+      <div class="pembinaan-left">
+        <h2 class="section-title" style="margin-top:0;">Materi Khotbah</h2>
+        <div id="materiPdfBox"><p style="color:#7a8a9a;">Memuat materi...</p></div>
+
+        <h2 class="section-title" style="margin-top:24px;">Rekaman Suara Khotbah</h2>
+        <div id="materiAudioBox"><p style="color:#7a8a9a;">Memuat audio...</p></div>
+      </div>
+
+      <div class="pembinaan-right" id="kuisContainer">
+        <p style="color:#7a8a9a;">Memuat kuis...</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>© 2026 GPI Sidang Grandvista. Bertumbuh dalam Iman, Melayani dalam Kasih.</p>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    requireLogin();
+    const u = currentUser();
+    document.getElementById('userName').textContent = 'Halo, ' + u.nama;
+    if (u.role === 'admin') document.getElementById('linkAdmin').style.display = 'inline-block';
+
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slider .slide');
+    if (slides.length > 0) {
+      setInterval(() => {
+        slides[currentSlide].classList.remove('active');
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.add('active');
+      }, 3500);
+    }
+
+    async function muatMateri() {
+      const data = await apiGet('get_materi');
+      const pdfBox = document.getElementById('materiPdfBox');
+      const audioBox = document.getElementById('materiAudioBox');
+
+      if (!Array.isArray(data) || data.length === 0) {
+        pdfBox.innerHTML = '<p style="color:#7a8a9a;">Belum ada materi PDF/PPT diupload admin.</p>';
+        audioBox.innerHTML = '<p style="color:#7a8a9a;">Belum ada rekaman audio diupload admin.</p>';
+        return;
+      }
+
+      const pdfs = data.filter(m => (m['Tipe'] || '').toLowerCase() === 'materi');
+      const audios = data.filter(m => (m['Tipe'] || '').toLowerCase() === 'audio');
+
+      if (pdfs.length === 0) {
+        pdfBox.innerHTML = '<p style="color:#7a8a9a;">Belum ada materi PDF/PPT diupload admin.</p>';
+      } else {
+        pdfBox.innerHTML = '';
+        pdfs.forEach(m => {
+          const card = document.createElement('div');
+          card.className = 'khotbah-card';
+          card.style.marginBottom = '16px';
+          card.innerHTML = `
+            <div class="khotbah-body">
+              <span class="badge">Materi PDF/PPT</span>
+              <h3>${m['Judul'] || ''}</h3>
+              <a href="viewer.html?judul=${encodeURIComponent(m['Judul'] || '')}&file=${encodeURIComponent(m['FileURL'] || '')}" class="btn-akun">📄 Buka Materi</a>
+            </div>
+          `;
+          pdfBox.appendChild(card);
+        });
+      }
+
+      if (audios.length === 0) {
+        audioBox.innerHTML = '<p style="color:#7a8a9a;">Belum ada rekaman audio diupload admin.</p>';
+      } else {
+        audioBox.innerHTML = '';
+        audios.forEach(m => {
+          const card = document.createElement('div');
+          card.className = 'khotbah-card';
+          card.style.marginBottom = '16px';
+          card.innerHTML = `
+            <div class="khotbah-body">
+              <span class="badge">Audio</span>
+              <h3>${m['Judul'] || ''}</h3>
+              <audio controls style="width:100%; margin-top:8px;" src="${m['FileURL'] || ''}"></audio>
+            </div>
+          `;
+          audioBox.appendChild(card);
+        });
+      }
+    }
+    muatMateri();
+
+    let daftarKuis = [];
+
+    async function muatKuis() {
+      const container = document.getElementById('kuisContainer');
+      const data = await apiGet('get_kuis_list');
+
+      if (!Array.isArray(data) || data.length === 0) {
+        container.innerHTML = `
+          <div class="kuis-box">
+            <h3>Belum Ada Kuis</h3>
+            <p class="kuis-sub">Admin belum menambahkan kuis.</p>
+          </div>`;
+        return;
+      }
+
+      daftarKuis = data.map(row => {
+        let soal = [];
+        try {
+          soal = typeof row['SoalJSON'] === 'string'
+            ? JSON.parse(row['SoalJSON'])
+            : (row['SoalJSON'] || []);
+        } catch (_) { soal = []; }
+        return {
+          judul: row['Judul'] || 'Kuis',
+          target: Number(row['Target'] || 70),
+          soal: soal
+        };
+      });
+
+      container.innerHTML = '';
+
+      daftarKuis.forEach((kuis, idx) => {
+        const box = document.createElement('div');
+        box.className = 'kuis-box';
+        box.style.marginBottom = '24px';
+
+        let soalHtml = '';
+        kuis.soal.forEach((s, i) => {
+          const pilihanHtml = (s.pilihan || []).map((p, j) => `
+            <label class="pilihan-label">
+              <input type="radio" name="soal_${idx}_${i}" value="${j}">
+              ${p}
+            </label>
+          `).join('');
+          soalHtml += `
+            <div class="soal-item">
+              <p class="soal-tanya">${i + 1}. ${s.tanya || ''}</p>
+              ${pilihanHtml}
+            </div>
+          `;
+        });
+
+        box.innerHTML = `
+          <h3>${kuis.judul}</h3>
+          <p class="kuis-sub">Target lulus: <strong>${kuis.target}</strong>. Jawab semua soal di bawah ini.</p>
+          <form class="kuisForm" data-index="${idx}">
+            ${soalHtml}
+            <button type="submit" class="btn-kuis-submit">Periksa Jawaban</button>
+          </form>
+          <div class="hasil-kuis" id="hasilKuis_${idx}"></div>
+        `;
+        container.appendChild(box);
+      });
+
+      document.querySelectorAll('.kuisForm').forEach(form => {
+        form.addEventListener('submit', async function(e) {
+          e.preventDefault();
+          const idx = parseInt(form.dataset.index);
+          const kuis = daftarKuis[idx];
+          let benar = 0;
+          const total = kuis.soal.length;
+
+          kuis.soal.forEach((soal, i) => {
+            const dipilih = document.querySelector(`input[name="soal_${idx}_${i}"]:checked`);
+            if (dipilih && parseInt(dipilih.value) === Number(soal.jawaban)) benar++;
+          });
+
+          const skor = total > 0 ? Math.round((benar / total) * 100) : 0;
+          const target = Number(kuis.target || 70);
+          const paham = skor >= target;
+
+          const hasilDiv = document.getElementById('hasilKuis_' + idx);
+          hasilDiv.innerHTML = `
+            <div class="skor-box">
+              <h4>Skor Anda: ${skor} / 100</h4>
+              <p>Jawaban benar: ${benar} dari ${total} soal.</p>
+              <p style="font-weight:800; color:${paham ? '#15803d' : '#c0392b'};">
+                ${paham ? '✅ Sudah Paham Materi' : '❌ Belum Paham Materi'}
+              </p>
+            </div>
+          `;
+          hasilDiv.style.display = 'block';
+
+          await apiPost('simpan_kuis', {
+            nama: u.nama,
+            judul_kuis: kuis.judul,
+            skor: skor,
+            benar: benar,
+            total: total,
+            target: target,
+            status: paham ? 'Paham' : 'Belum Paham'
+          });
+        });
+      });
+    }
+    muatKuis();
+  </script>
+</body>
+</html>
