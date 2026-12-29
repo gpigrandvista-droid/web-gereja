@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Info - GPI Sidang Grandvista</title>
+  <link rel="stylesheet" href="assets/css/dalam2.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <img src="assets/img/logo-gpi.png" alt="Logo GPI" class="brand-logo">
+        <span class="brand-name">GPI Sidang Grandvista</span>
+      </div>
+      <nav class="nav-menu">
+        <a href="beranda.html">Beranda</a>
+        <a href="infoterbaru.html" class="active">Info</a>
+        <a href="makananrohani.html">Makanan Rohani</a>
+        <a href="pembinaan.html">Pembinaan</a>
+        <a href="pelayanan.html">Pelayanan</a>
+        <a href="sumberdaya.html">Laporan & Pesan</a>
+        <a href="kontak.html">Kontak</a>
+        <a href="admin.html" id="linkAdmin" style="display:none;">Admin</a>
+      </nav>
+      <div class="nav-user">
+        <span class="user-name" id="userName">Halo</span>
+        <a href="#" onclick="logout(); return false;" class="btn-logout" style="text-decoration:none;">Keluar</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero hero-slider hero-small">
+    <div class="slider">
+      <div class="slide active" style="background-image:url('assets/img/foto1.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto2.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto3.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto4.jpg');"></div>
+      <div class="slide" style="background-image:url('assets/img/foto5.jpg');"></div>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1>Info</h1>
+      <p class="hero-tagline">Profil Pendeta, Data Jemaat & Keluarga Jemaat</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Profil Pendeta</h2>
+    <div class="agenda-grid">
+      <div class="agenda-card" style="text-align:center; max-width:360px; margin:0 auto;">
+        <img src="assets/img/pendeta.png" alt="Foto Pendeta"
+             style="width:220px; height:auto; object-fit:contain; filter:drop-shadow(0 8px 18px rgba(6,78,59,0.35)); margin-bottom:14px;">
+        <h3 style="margin-bottom:4px;">Pdt. Rimson Hasudungan Sinaga, S.E</h3>
+        <p style="color:#b45309; font-weight:700; margin:0;">Gembala Sidang GPI Sidang Grandvista</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <h2 class="section-title">Data Jemaat</h2>
+    <div class="pembinaan-layout">
+      <div class="kuis-box">
+        <h3>Isi Data Jemaat</h3>
+        <p class="kuis-sub">Lengkapi data Anda terlebih dahulu. Setelah dikirim, data akan muncul di daftar jemaat.</p>
+        <form id="formJemaat">
+          <div class="form-group">
+            <label>Alamat</label>
+            <input type="text" id="alamat" required placeholder="Contoh: Perumahan Grandvista Blok A">
+          </div>
+          <div class="form-group">
+            <label>No. HP / WhatsApp</label>
+            <input type="text" id="no_hp" required placeholder="Contoh: 081234567890">
+          </div>
+          <div class="form-group">
+            <label>Status Keluarga</label>
+            <select id="status_keluarga" required style="width:100%; padding:11px 13px; border:1.5px solid #c7d9d0; border-radius:10px; font-size:14px;">
+              <option value="">-- Pilih --</option>
+              <option value="Kepala Keluarga">Kepala Keluarga</option>
+              <option value="Istri">Istri</option>
+              <option value="Anak">Anak</option>
+              <option value="Lajang">Lajang</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tanggal Lahir</label>
+            <input type="date" id="tanggal_lahir" required>
+          </div>
+          <div class="form-group">
+            <label>Pekerjaan</label>
+            <input type="text" id="pekerjaan" required placeholder="Contoh: Karyawan">
+          </div>
+          <button type="submit" class="btn-kuis-submit">Kirim Data Jemaat</button>
+        </form>
+        <div id="notifJemaat"></div>
+      </div>
+      <div>
+        <h3 style="color:#064e3b; margin-bottom:12px;">Daftar Jemaat Terdaftar</h3>
+        <div class="sumberdaya-list" id="daftarJemaat">
+          <p style="color:#7a8a9a;">Memuat data...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Keluarga Jemaat</h2>
+    <div class="agenda-grid">
+      <div class="agenda-card" style="text-align:center; padding:14px; overflow:hidden;">
+        <img src="assets/img/kk1.png" alt="Kel Pdt. Rimson Sinaga" style="width:100%; height:260px; object-fit:contain; transform:scale(1.25); transform-origin:center bottom; margin-bottom:12px; display:block;">
+        <h3 style="margin:0; font-size:15px;">Kel Pdt. Rimson Sinaga / Br Sagala</h3>
+      </div>
+      <div class="agenda-card" style="text-align:center; padding:14px; overflow:hidden;">
+        <img src="assets/img/kk2.png" alt="Kel St. Radiman Sinaga" style="width:100%; height:260px; object-fit:contain; transform:scale(1.25); transform-origin:center bottom; margin-bottom:12px; display:block;">
+        <h3 style="margin:0; font-size:15px;">Kel St. Radiman Sinaga / Br Gultom</h3>
+      </div>
+      <div class="agenda-card" style="text-align:center; padding:14px; overflow:hidden;">
+        <img src="assets/img/kk3.png" alt="Kel. Silaban Br Sitorus" style="width:100%; height:260px; object-fit:contain; transform:scale(1.25); transform-origin:center bottom; margin-bottom:12px; display:block;">
+        <h3 style="margin:0; font-size:15px;">Kel. Silaban Br Sitorus</h3>
+      </div>
+      <div class="agenda-card" style="text-align:center; padding:14px; overflow:hidden;">
+        <img src="assets/img/kk4.png" alt="Kel. Daeli Br Hutabarat" style="width:100%; height:260px; object-fit:contain; transform:scale(1.25); transform-origin:center bottom; margin-bottom:12px; display:block;">
+        <h3 style="margin:0; font-size:15px;">Kel. Daeli Br Hutabarat</h3>
+      </div>
+      <div class="agenda-card" style="text-align:center; padding:14px; overflow:hidden;">
+        <img src="assets/img/kk5.png" alt="Kel. Nainggolan Br Simanjuntak" style="width:100%; height:260px; object-fit:contain; transform:scale(1.25); transform-origin:center bottom; margin-bottom:12px; display:block;">
+        <h3 style="margin:0; font-size:15px;">Kel. Nainggolan Br Simanjuntak</h3>
+      </div>
+      <div class="agenda-card" style="text-align:center; padding:14px; overflow:hidden;">
+        <img src="assets/img/kk6.png" alt="Kel. Munthe Br Sormin" style="width:100%; height:260px; object-fit:contain; transform:scale(1.25); transform-origin:center bottom; margin-bottom:12px; display:block;">
+        <h3 style="margin:0; font-size:15px;">Kel. Munthe Br Sormin</h3>
+      </div>
+      <div class="agenda-card" style="text-align:center; padding:14px; overflow:hidden;">
+        <img src="assets/img/kk7.png" alt="Kel. R. Br Pasaribu" style="width:100%; height:260px; object-fit:contain; transform:scale(1.25); transform-origin:center bottom; margin-bottom:12px; display:block;">
+        <h3 style="margin:0; font-size:15px;">Kel. R. Br Pasaribu</h3>
+      </div>
+      <div class="agenda-card" style="text-align:center; padding:14px; overflow:hidden;">
+        <img src="assets/img/kk8.png" alt="Kel. Sihombing Br Simatupang" style="width:100%; height:260px; object-fit:contain; transform:scale(1.25); transform-origin:center bottom; margin-bottom:12px; display:block;">
+        <h3 style="margin:0; font-size:15px;">Kel. Sihombing Br Simatupang</h3>
+      </div>
+      <div class="agenda-card" style="text-align:center; padding:14px; overflow:hidden;">
+        <img src="assets/img/kk9.png" alt="Kel. Manullang Br Situmorang" style="width:100%; height:260px; object-fit:contain; transform:scale(1.25); transform-origin:center bottom; margin-bottom:12px; display:block;">
+        <h3 style="margin:0; font-size:15px;">Kel. Manullang Br Situmorang</h3>
+      </div>
+      <div class="agenda-card" style="text-align:center; padding:14px; overflow:hidden;">
+        <img src="assets/img/kk10.png" alt="Julius Gultom" style="width:100%; height:260px; object-fit:contain; transform:scale(1.25); transform-origin:center bottom; margin-bottom:12px; display:block;">
+        <h3 style="margin:0; font-size:15px;">Julius Gultom</h3>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>© 2026 GPI Sidang Grandvista. Bertumbuh dalam Iman, Melayani dalam Kasih.</p>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    requireLogin();
+    const u = currentUser();
+    document.getElementById('userName').textContent = 'Halo, ' + u.nama;
+    if (u.role === 'admin') document.getElementById('linkAdmin').style.display = 'inline-block';
+
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slider .slide');
+    if (slides.length > 0) {
+      setInterval(() => {
+        slides[currentSlide].classList.remove('active');
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.add('active');
+      }, 3500);
+    }
+
+    async function muatJemaat() {
+      const container = document.getElementById('daftarJemaat');
+      const data = await apiGet('get_jemaat');
+      if (!Array.isArray(data) || data.length === 0) {
+        container.innerHTML = '<p style="color:#7a8a9a;">Belum ada jemaat yang mengisi data.</p>';
+        return;
+      }
+      container.innerHTML = '';
+      data.reverse().forEach(j => {
+        const div = document.createElement('div');
+        div.className = 'sumberdaya-item';
+        div.innerHTML = `
+          <div>
+            <strong>${j['Nama'] || ''}</strong> — ${j['Status Keluarga'] || ''}<br>
+            <small>${j['Alamat'] || ''} • ${j['No HP'] || ''}</small><br>
+            <small>Lahir: ${j['Tanggal Lahir'] || ''} • Pekerjaan: ${j['Pekerjaan'] || ''}</small>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+    muatJemaat();
+
+    document.getElementById('formJemaat').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+      await apiPost('simpan_jemaat', {
+        nama: u.nama,
+        alamat: document.getElementById('alamat').value,
+        no_hp: document.getElementById('no_hp').value,
+        status_keluarga: document.getElementById('status_keluarga').value,
+        tanggal_lahir: document.getElementById('tanggal_lahir').value,
+        pekerjaan: document.getElementById('pekerjaan').value
+      });
+      document.getElementById('notifJemaat').innerHTML = '<div class="notif-sukses" style="margin-top:14px;">Data jemaat terkirim!</div>';
+      e.target.reset();
+      btn.disabled = false;
+      btn.textContent = 'Kirim Data Jemaat';
+      muatJemaat();
+    });
+  </script>
+</body>
+</html>
