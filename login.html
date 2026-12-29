@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - GPI Sidang Grandvista</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <video class="bg-video" autoplay muted loop playsinline>
+    <source src="assets/video/video-gereja.mp4" type="video/mp4">
+  </video>
+  <div class="bg-overlay"></div>
+  <div class="particles" id="particles"></div>
+
+  <div class="login-container">
+    <div class="login-box">
+      <img src="assets/img/logo-gpi.png" alt="Logo GPI" class="login-logo">
+      <h1>GPI Sidang Grandvista</h1>
+      <p class="subtitle">Masukkan data Anda untuk melanjutkan</p>
+
+      <form id="formLogin">
+        <label>Nama Lengkap</label>
+        <input type="text" id="nama" required placeholder="Contoh: Rimson Hasudungan Sinaga">
+        <label>Nomor Token</label>
+        <input type="text" id="token" required placeholder="Contoh: KEJADIAN">
+        <label>Password</label>
+        <input type="password" id="password" required placeholder="Password Anda">
+        <button type="submit" id="btnLogin">Masuk</button>
+      </form>
+
+      <p id="errorMsg" style="display:none;">Nama, Token, atau Password salah.</p>
+
+      <div class="tutorial">
+        <strong>Cara Masuk:</strong>
+        <ol>
+          <li>Isi <b>Nama Lengkap</b> persis sesuai daftar jemaat.</li>
+          <li>Isi <b>Nomor Token</b> (nama kitab yang diberikan).</li>
+          <li>Isi <b>Password</b> sesuai ketentuan.</li>
+          <li>Tekan tombol <b>Masuk</b>.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    const pc = document.getElementById("particles");
+    if (pc) {
+      for (let i = 0; i < 35; i++) {
+        const s = document.createElement("span");
+        const z = 3 + Math.random() * 5;
+        s.style.left = Math.random() * 100 + "%";
+        s.style.width = z + "px";
+        s.style.height = z + "px";
+        s.style.animationDuration = (7 + Math.random() * 10) + "s";
+        s.style.animationDelay = (Math.random() * 10) + "s";
+        pc.appendChild(s);
+      }
+    }
+
+    document.getElementById('formLogin').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnLogin');
+      const err = document.getElementById('errorMsg');
+      err.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+
+      try {
+        const res = await apiPost('login', {
+          nama: document.getElementById('nama').value,
+          token: document.getElementById('token').value,
+          password: document.getElementById('password').value
+        });
+
+        if (res.status === 'ok') {
+          localStorage.setItem('user', JSON.stringify({ nama: res.nama, role: res.role }));
+          await apiPost('simpan_log', {
+            nama: res.nama, aksi: 'login', keterangan: 'Login berhasil',
+            ip: '-', browser: navigator.userAgent
+          });
+          location.href = 'beranda.html';
+        } else {
+          err.textContent = res.msg || 'Nama, Token, atau Password salah.';
+          err.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = 'Masuk';
+        }
+      } catch (ex) {
+        err.textContent = 'Gagal terhubung ke server.';
+        err.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+      }
+    });
+  </script>
+</body>
+</html>
