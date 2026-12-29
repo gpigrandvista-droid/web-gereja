@@ -102,7 +102,6 @@ function tampilkanOverlay() {
 (function buatWatermark() {
   const u = currentUser();
   if (!u) return;
-
   const wm = document.createElement('div');
   wm.textContent = u.nama;
   wm.style.cssText = 'position:fixed;bottom:8px;right:8px;font-size:9px;color:rgba(255,255,255,0.35);z-index:99998;pointer-events:none;font-weight:600;background:rgba(0,0,0,0.15);padding:1px 5px;border-radius:4px;';
