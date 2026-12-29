@@ -99,7 +99,6 @@ function tampilkanOverlay() {
   setTimeout(() => overlay.remove(), 2000);
 }
 
-// Watermark besar di tengah + pojok (nama + tanggal jam)
 (function buatWatermark() {
   const u = currentUser();
   if (!u) return;
@@ -107,13 +106,11 @@ function tampilkanOverlay() {
   const waktu = now.toLocaleString('id-ID');
   const teks = `${u.nama} • ${waktu}`;
 
-  // watermark pojok
   const wm = document.createElement('div');
   wm.textContent = teks;
   wm.style.cssText = 'position:fixed;bottom:8px;right:8px;font-size:10px;color:rgba(255,255,255,0.35);z-index:99998;pointer-events:none;font-weight:700;background:rgba(0,0,0,0.2);padding:2px 6px;border-radius:4px;';
   document.body.appendChild(wm);
 
-  // watermark besar tengah
   const wmBig = document.createElement('div');
   wmBig.textContent = u.nama;
   wmBig.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:60px;color:rgba(0,0,0,0.06);z-index:99997;pointer-events:none;font-weight:800;white-space:nowrap;';
