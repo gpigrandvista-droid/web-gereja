@@ -8,7 +8,6 @@
 </head>
 <body>
 
-  <!-- LOGIN ADMIN (tampil kalau belum admin) -->
   <div id="loginAdminBox" style="display:none;">
     <section class="section" style="max-width:420px; margin-top:60px;">
       <div class="kuis-box">
@@ -25,7 +24,6 @@
     </section>
   </div>
 
-  <!-- PANEL ADMIN -->
   <div id="panelAdmin" style="display:none;">
     <header class="navbar">
       <div class="nav-container">
@@ -42,7 +40,6 @@
 
     <div id="notifAdmin"></div>
 
-    <!-- UPLOAD MATERI / AUDIO -->
     <section class="section">
       <h2 class="section-title">Upload Materi / Rekaman Audio</h2>
       <div class="kuis-box" style="max-width:600px;">
@@ -68,7 +65,6 @@
       <div class="sumberdaya-list" id="materiListAdmin" style="margin-top:20px;"></div>
     </section>
 
-    <!-- BUAT KUIS BARU -->
     <section class="section section-alt">
       <h2 class="section-title">Buat Kuis Baru</h2>
       <div class="kuis-box" style="max-width:700px;">
@@ -90,14 +86,12 @@
     "jawaban": 0
   }
 ]' style="width:100%; padding:11px 13px; border:1.5px solid #c7d9d0; border-radius:10px; font-family:monospace;"></textarea>
-            <small style="color:#7a8a9a;">Angka <code>jawaban</code> mulai dari 0 (0 = pilihan pertama, 1 = kedua, dst).</small>
           </div>
           <button type="submit" class="btn-kuis-submit">Tambah Kuis</button>
         </form>
       </div>
     </section>
 
-    <!-- KIRIM PESAN KE JEMAAT -->
     <section class="section">
       <h2 class="section-title">Kirim Pesan / Tugas ke Jemaat</h2>
       <div class="kuis-box" style="max-width:600px;">
@@ -110,7 +104,7 @@
           </div>
           <div class="form-group">
             <label>Pesan / Tugas</label>
-            <textarea id="isiPesan" rows="4" required placeholder="Contoh: Mohon kerjakan kuis minggu ini dan dengarkan rekaman audio."></textarea>
+            <textarea id="isiPesan" rows="4" required></textarea>
           </div>
           <button type="submit" class="btn-kuis-submit">Kirim Pesan</button>
         </form>
@@ -118,14 +112,13 @@
       <div class="sumberdaya-list" id="pesanListAdmin" style="margin-top:20px;"></div>
     </section>
 
-    <!-- UPLOAD FOTO GALERI -->
     <section class="section section-alt">
       <h2 class="section-title">Upload Foto Galeri Ibadah</h2>
       <div class="kuis-box" style="max-width:600px;">
         <form id="formUploadGaleri">
           <div class="form-group">
             <label>Judul / Nama Kegiatan</label>
-            <input type="text" id="judulGaleri" required placeholder="Contoh: Ibadah Raya Natal">
+            <input type="text" id="judulGaleri" required>
           </div>
           <div class="form-group">
             <label>Tanggal Ibadah</label>
@@ -141,39 +134,33 @@
       <div class="agenda-grid" id="galeriListAdmin" style="margin-top:20px;"></div>
     </section>
 
-    <!-- LOG AKTIVITAS -->
     <section class="section">
       <h2 class="section-title">Log Aktivitas Jemaat</h2>
       <div class="sumberdaya-list" id="logListAdmin"></div>
     </section>
 
-    <!-- REKAP KUIS -->
     <section class="section section-alt">
       <h2 class="section-title">Rekap Skor Kuis</h2>
       <div class="sumberdaya-list" id="kuisListAdmin"></div>
     </section>
 
-    <!-- PROGRES TONTON -->
     <section class="section">
       <h2 class="section-title">Progres Tonton Khotbah</h2>
       <div class="sumberdaya-list" id="progresListAdmin"></div>
     </section>
 
-    <!-- PERMOHONAN DOA -->
     <section class="section section-alt">
       <h2 class="section-title">Permohonan Doa Masuk</h2>
       <div class="sumberdaya-list" id="doaListAdmin"></div>
     </section>
 
-    <!-- DATA JEMAAT -->
     <section class="section">
       <h2 class="section-title">Data Jemaat Terdaftar</h2>
       <div class="sumberdaya-list" id="jemaatListAdmin"></div>
     </section>
 
-    <!-- MAKANAN ROHANI -->
     <section class="section section-alt">
-      <h2 class="section-title">Data Makanan Rohani (Progres & Catatan)</h2>
+      <h2 class="section-title">Data Makanan Rohani</h2>
       <div class="sumberdaya-list" id="makananListAdmin"></div>
     </section>
 
@@ -184,11 +171,8 @@
 
   <script src="app.js"></script>
   <script>
-    // Cek admin: localStorage role harus 'admin' dan harus login dulu
     const u = currentUser();
-    if (!u) {
-      location.href = 'login.html';
-    }
+    if (!u) location.href = 'login.html';
 
     const loginBox = document.getElementById('loginAdminBox');
     const panel = document.getElementById('panelAdmin');
@@ -204,7 +188,6 @@
       }
     }
 
-    // Login password admin (fallback untuk akun non-admin yang tahu password)
     document.getElementById('formAdminLogin').addEventListener('submit', function(e) {
       e.preventDefault();
       const pass = document.getElementById('adminPassword').value;
@@ -218,20 +201,16 @@
       }
     });
 
-    if (u.role === 'admin') {
-      cekAdminPanel();
-    } else {
-      loginBox.style.display = 'block';
-    }
+    if (u.role === 'admin') cekAdminPanel();
+    else loginBox.style.display = 'block';
 
-    // ==== HELPER RENDER ====
     function renderList(el, items, builder, emptyText) {
       if (!items || items.length === 0) {
         el.innerHTML = `<p style="color:#7a8a9a;">${emptyText}</p>`;
         return;
       }
       el.innerHTML = '';
-      items.reverse().forEach(item => {
+      items.slice().reverse().forEach(item => {
         const div = document.createElement('div');
         div.className = 'sumberdaya-item';
         div.innerHTML = builder(item);
@@ -239,7 +218,6 @@
       });
     }
 
-    // ==== MUAT SEMUA DATA ADMIN ====
     async function muatSemuaAdmin() {
       const [log, kuis, progres, doa, jemaat, mkn, materiList, pesanList, galeriList, users] = await Promise.all([
         apiGet('get_log'), apiGet('get_kuis'), apiGet('get_progress'), apiGet('get_doa'),
@@ -247,7 +225,6 @@
         apiGet('get_galeri'), apiGet('get_users')
       ]);
 
-      // dropdown tujuan pesan
       const sel = document.getElementById('tujuanPesan');
       sel.innerHTML = '<option value="Semua">Semua Jemaat</option>';
       (users || []).forEach(u2 => {
@@ -321,7 +298,6 @@
         </div>
       `, 'Belum ada data.');
 
-      // galeri
       const galeriEl = document.getElementById('galeriListAdmin');
       if (!Array.isArray(galeriList) || galeriList.length === 0) {
         galeriEl.innerHTML = '<p style="color:#7a8a9a;">Belum ada foto galeri.</p>';
@@ -341,9 +317,6 @@
       }
     }
 
-    // ==== HANDLER FORM ====
-
-    // 1. Upload materi
     document.getElementById('formUploadMateri').addEventListener('submit', async function(e) {
       e.preventDefault();
       const file = document.getElementById('fileMateri').files[0];
@@ -351,7 +324,6 @@
       const btn = e.target.querySelector('button');
       btn.disabled = true;
       btn.textContent = 'Mengupload...';
-
       const base64 = await bacaFileBase64(file);
       await apiPost('upload_materi', {
         judul: document.getElementById('judulMateri').value,
@@ -360,7 +332,6 @@
         fileType: file.type || 'application/octet-stream',
         fileBase64: base64
       });
-
       document.getElementById('notifAdmin').innerHTML = '<section class="section"><div class="notif-sukses">Berhasil upload materi!</div></section>';
       e.target.reset();
       btn.disabled = false;
@@ -368,7 +339,6 @@
       muatSemuaAdmin();
     });
 
-    // 2. Buat kuis
     document.getElementById('formBuatKuis').addEventListener('submit', async function(e) {
       e.preventDefault();
       let soalArr;
@@ -379,18 +349,15 @@
         alert('Format JSON soal salah!');
         return;
       }
-
       const btn = e.target.querySelector('button');
       btn.disabled = true;
       btn.textContent = 'Menyimpan...';
-
       const res = await apiPost('simpan_kuis_admin', {
         judul: document.getElementById('judulKuis').value,
         target: document.getElementById('targetKuis').value,
         soal: JSON.stringify(soalArr),
         is_admin: true
       });
-
       if (res.status === 'ok') {
         document.getElementById('notifAdmin').innerHTML = '<section class="section"><div class="notif-sukses">Kuis berhasil ditambahkan!</div></section>';
         e.target.reset();
@@ -402,18 +369,15 @@
       btn.textContent = 'Tambah Kuis';
     });
 
-    // 3. Kirim pesan
     document.getElementById('formKirimPesan').addEventListener('submit', async function(e) {
       e.preventDefault();
       const btn = e.target.querySelector('button');
       btn.disabled = true;
       btn.textContent = 'Mengirim...';
-
       await apiPost('simpan_pesan_admin', {
         tujuan: document.getElementById('tujuanPesan').value,
         isi: document.getElementById('isiPesan').value
       });
-
       document.getElementById('notifAdmin').innerHTML = '<section class="section"><div class="notif-sukses">Pesan berhasil dikirim!</div></section>';
       e.target.reset();
       btn.disabled = false;
@@ -421,7 +385,6 @@
       muatSemuaAdmin();
     });
 
-    // 4. Upload galeri
     document.getElementById('formUploadGaleri').addEventListener('submit', async function(e) {
       e.preventDefault();
       const file = document.getElementById('fotoGaleri').files[0];
@@ -429,7 +392,6 @@
       const btn = e.target.querySelector('button');
       btn.disabled = true;
       btn.textContent = 'Mengupload...';
-
       const base64 = await bacaFileBase64(file);
       await apiPost('upload_galeri', {
         judul: document.getElementById('judulGaleri').value,
@@ -438,7 +400,6 @@
         fileType: file.type || 'image/jpeg',
         fileBase64: base64
       });
-
       document.getElementById('notifAdmin').innerHTML = '<section class="section"><div class="notif-sukses">Foto galeri berhasil diupload!</div></section>';
       e.target.reset();
       btn.disabled = false;
