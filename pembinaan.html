@@ -128,7 +128,7 @@
             <div class="khotbah-body">
               <span class="badge">Audio</span>
               <h3>${m['Judul'] || ''}</h3>
-              <audio controls style="width:100%; margin-top:8px;" src="${m['FileURL'] || ''}"></audio>
+              <audio controls controlsList="nodownload" oncontextmenu="return false;" style="width:100%; margin-top:8px;" src="${m['FileURL'] || ''}"></audio>
             </div>
           `;
           audioBox.appendChild(card);
@@ -155,15 +155,9 @@
       daftarKuis = data.map(row => {
         let soal = [];
         try {
-          soal = typeof row['SoalJSON'] === 'string'
-            ? JSON.parse(row['SoalJSON'])
-            : (row['SoalJSON'] || []);
+          soal = typeof row['SoalJSON'] === 'string' ? JSON.parse(row['SoalJSON']) : (row['SoalJSON'] || []);
         } catch (_) { soal = []; }
-        return {
-          judul: row['Judul'] || 'Kuis',
-          target: Number(row['Target'] || 70),
-          soal: soal
-        };
+        return { judul: row['Judul'] || 'Kuis', target: Number(row['Target'] || 70), soal: soal };
       });
 
       container.innerHTML = '';
