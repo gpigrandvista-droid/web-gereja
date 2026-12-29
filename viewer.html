@@ -46,6 +46,16 @@
       border: none;
       border-radius: 10px;
     }
+    .btn-fallback {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 10px 16px;
+      background: #10b981;
+      color: #fff;
+      border-radius: 8px;
+      font-weight: 700;
+      text-decoration: none;
+    }
   </style>
 </head>
 <body>
@@ -76,11 +86,20 @@
     document.getElementById('judulMateri').textContent = judul;
     const isi = document.getElementById('isiMateri');
 
-    if (!file) {
-      isi.innerHTML = '<p>File materi belum tersedia.</p>';
+    // Ambil ID file dari URL drive, bersihin dari /u/0/ dan /view
+    let fileId = '';
+    const m = file.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    if (m) fileId = m[1];
+
+    if (!fileId) {
+      isi.innerHTML = '<p>Link materi tidak valid.</p>';
     } else {
-      // URL Drive sudah otomatis /preview dari Code.gs
-      isi.innerHTML = `<iframe class="iframe-materi" src="${file}" allow="autoplay"></iframe>`;
+      const previewUrl = 'https://drive.google.com/file/d/' + fileId + '/preview';
+      const viewUrl = 'https://drive.google.com/file/d/' + fileId + '/view';
+      isi.innerHTML = `
+        <iframe class="iframe-materi" src="${previewUrl}" allowfullscreen></iframe>
+        <a class="btn-fallback" href="${viewUrl}" target="_blank">Buka di Google Drive (kalau tidak muncul)</a>
+      `;
     }
 
     document.addEventListener('contextmenu', e => e.preventDefault());
