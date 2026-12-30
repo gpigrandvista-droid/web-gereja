@@ -88,6 +88,16 @@
       }, 3500);
     }
 
+    function ubahUrlDrive(url) {
+      if (!url) return '';
+      // Ambil ID file dari URL Google Drive
+      const m = url.match(/[\/?&]d[\/=]([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+      if (m) {
+        return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1000';
+      }
+      return url;
+    }
+
     async function muatGaleri() {
       const container = document.getElementById('galeriContainer');
       const data = await apiGet('get_galeri');
@@ -106,9 +116,11 @@
         const card = document.createElement('div');
         card.className = 'agenda-card';
         card.style.textAlign = 'center';
+        const fotoUrl = ubahUrlDrive(g['FotoURL'] || '');
         card.innerHTML = `
-          <img src="${g['FotoURL'] || ''}" alt="${g['Judul'] || ''}"
-               style="width:100%; height:200px; object-fit:cover; border-radius:10px; margin-bottom:12px;">
+          <img src="${fotoUrl}" alt="${g['Judul'] || ''}"
+               style="width:100%; height:200px; object-fit:cover; border-radius:10px; margin-bottom:12px;"
+               onerror="this.style.display='none'">
           <h3 style="margin:0; font-size:16px;">${g['Judul'] || ''}</h3>
           <small style="color:#7a8a9a;">📅 ${g['Tanggal'] || ''}</small>
         `;
